@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POD Profit Calculator — True Profit per Order</title>
+<style>
+/* ===== Mergify Design Standard v1 — kit tokens (verbatim, incl. 2026-11-12 danger-pair fix) ===== */
+/* Mergify Design Standard v1 — tokens.css
+   Single source of design tokens for HTML/WebView apps and web artifacts.
+   Dark-first: dark palette is the default; light is an explicit opt-in via
+   [data-theme="light"] on <html>. Never hard-code colors/spacing in app CSS —
+   reference these variables. Values follow Material 3 roles + M3 Expressive
+   shape/type direction, hand-tuned for Jim's dark premium apps (PepVault pilot).
+   Source basis: https://m3.material.io (color roles, type scale, shape scale,
+   motion tokens) — see ../../RESEARCH.md.
+   CHANGE 2026-11-12 (PepVault v1.7 / Fiona design audit): DANGER PAIR FIX.
+   The old pair — white text on solid --danger #f87171 — computes 2.77:1, a
+   WCAG AA failure in every kit app. Standard now: destructive controls use
+   the --danger-dim fill + --danger text pair (6.90:1 on the dark bg), or the
+   new solid pair --danger-solid #d13438 + --danger-solid-ink #ffffff
+   (4.93:1). Never put white text on a solid --danger fill. Colors only;
+   no other token changed. */
+
+:root {
+  /* ---- Color (dark-first, M3 roles) ---- */
+  --bg:            #0b1017;  /* background */
+  --surface:       #111927;  /* surface */
+  --surface-1:     #16202f;  /* surface-container-low */
+  --surface-2:     #1b2839;  /* surface-container */
+  --surface-3:     #22334a;  /* surface-container-high */
+  --on-surface:    #e6eef7;  /* on-surface */
+  --on-variant:    #9db0c5;  /* on-surface-variant */
+  --outline:       #2c3e55;  /* outline-variant */
+  --primary:       #2dd4bf;  /* teal accent (fleet accent) */
+  --primary-ink:   #062a26;  /* text on primary */
+  --primary-dim:   rgba(45, 212, 191, .14);
+  --accent-grad:   linear-gradient(135deg, #14b8a6, #2dd4bf 55%, #67e8f9);
+  --success:       #34d399;
+  --warning:       #fbbf24;
+  --danger:        #f87171;  /* danger TEXT/accent only — never a fill under white text (2.77:1, AA fail) */
+  --danger-dim:    rgba(248, 113, 113, .13);  /* destructive fill, paired with --danger text (6.90:1) */
+  --danger-solid:  #d13438;  /* solid destructive fill, paired with --danger-solid-ink (4.93:1) */
+  --danger-solid-ink: #ffffff;
+  --scrim:         rgba(3, 7, 12, .62);
+
+  /* ---- Spacing (4pt scale) ---- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px;  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+  --page-pad: var(--sp-4);
+  --tap-min: 44px; /* minimum touch target */
+
+  /* ---- Radius (M3 shape scale, Expressive leans larger) ---- */
+  --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  --r-xl: 20px; --r-2xl: 28px; --r-full: 999px;
+
+  /* ---- Elevation (shadow levels 1–3, dark-tuned) ---- */
+  --el-1: 0 1px 2px rgba(0,0,0,.35), 0 1px 6px rgba(0,0,0,.22);
+  --el-2: 0 4px 10px rgba(0,0,0,.38), 0 2px 4px rgba(0,0,0,.25);
+  --el-3: 0 10px 28px rgba(0,0,0,.5),  0 4px 8px rgba(0,0,0,.3);
+
+  /* ---- Type scale (M3 roles, system font stack — offline safe) ---- */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+  --fs-display: 28px; --lh-display: 34px;
+  --fs-title:   20px; --lh-title:   26px;
+  --fs-heading: 16px; --lh-heading: 22px;
+  --fs-body:    15px; --lh-body:    21px;
+  --fs-label:   13px; --lh-label:   18px;
+  --fs-caption: 12px; --lh-caption: 16px;
+
+  /* ---- Motion ----
+     Durations follow M3: short 50–200ms (micro), medium 250–400ms (screens),
+     long 450–600ms (large surfaces). Product UI in this fleet: stay ≤300ms
+     except sheets/hero moments. Animate transform + opacity ONLY. */
+  --dur-1: 90ms;   /* press feedback */
+  --dur-2: 160ms;  /* chips, toggles, small fades */
+  --dur-3: 240ms;  /* screen transitions, list items */
+  --dur-4: 320ms;  /* sheets, container transforms */
+  --dur-5: 480ms;  /* hero / success moments only */
+  /* M3 easings (official web conversions, m3.material.io/styles/motion) */
+  --ease-standard:        cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized:      cubic-bezier(0.2, 0, 0, 1);
+  --ease-emph-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-emph-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  /* Spring approximations. True M3 Expressive springs are physics
+     (spatial default: dampingRatio 0.8 / stiffness 380; fast: 0.6 / 800) —
+     CSS cannot run them, so these cubic-beziers approximate the feel:
+     a slight overshoot for spatial moves, none for fades/color. */
+  --ease-spring:        cubic-bezier(0.34, 1.35, 0.44, 1);  /* spatial, gentle overshoot */
+  --ease-spring-snappy: cubic-bezier(0.3, 1.6, 0.5, 1);     /* fast spatial */
+  --ease-out:           cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out:        cubic-bezier(0.4, 0, 0.2, 1);
+
+  --nav-h: 64px; /* fixed bottom navigation height */
+}
+
+[data-theme="light"] {
+  --bg: #f4f7fa; --surface: #ffffff; --surface-1: #eef3f8;
+  --surface-2: #e5edf4; --surface-3: #d9e4ef;
+  --on-surface: #12202f; --on-variant: #4d627a; --outline: #c3d2e0;
+  --primary: #0d9488; --primary-ink: #ffffff;
+  --primary-dim: rgba(13, 148, 136, .12);
+  --scrim: rgba(18, 32, 47, .45);
+  --el-1: 0 1px 2px rgba(18,32,47,.08), 0 1px 6px rgba(18,32,47,.06);
+  --el-2: 0 4px 10px rgba(18,32,47,.1), 0 2px 4px rgba(18,32,47,.07);
+  --el-3: 0 10px 28px rgba(18,32,47,.16), 0 4px 8px rgba(18,32,47,.09);
+}
+
+/* ===== POD Profit Calculator — app styles (tokens only) ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--on-surface);
+  font-size: var(--fs-body); line-height: var(--lh-body);
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+#app { max-width: 560px; margin: 0 auto; padding-bottom: calc(var(--nav-h) + var(--sp-4)); }
+
+header.appbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--page-pad);
+  background: var(--bg);
+  border-bottom: 1px solid var(--outline);
+}
+header.appbar .logo {
+  width: 36px; height: 36px; border-radius: var(--r-md);
+  background: var(--accent-grad);
+  display: flex; align-items: flex-end; justify-content: center; gap: 3px;
+  padding-bottom: 8px; flex: none;
+}
+header.appbar .logo i { display: block; width: 5px; background: var(--primary-ink); border-radius: 2px; }
+header.appbar .logo i:nth-child(1) { height: 8px; }
+header.appbar .logo i:nth-child(2) { height: 13px; }
+header.appbar .logo i:nth-child(3) { height: 19px; }
+header.appbar h1 { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 700; flex: 1; }
+header.appbar h1 small { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--on-variant); font-weight: 400; }
+main { padding: var(--sp-4) var(--page-pad) var(--sp-6); }
+.view { display: none; }
+.view.active { display: block; animation: fadein var(--dur-3) var(--ease-standard); }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+h2.vtitle { font-size: var(--fs-heading); line-height: var(--lh-heading); margin: var(--sp-2) 0 var(--sp-3); }
+p.note { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--on-variant); }
+p.note b { color: var(--on-surface); }
+
+.chips { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-4); }
+.chip {
+  min-height: var(--tap-min); padding: 0 var(--sp-4);
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  border-radius: var(--r-full); border: 1px solid var(--outline);
+  background: var(--surface-1); color: var(--on-surface);
+  font-size: var(--fs-label); font-weight: 600; cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-standard), background var(--dur-2) var(--ease-standard), color var(--dur-2) var(--ease-standard);
+}
+.chip:active { transform: scale(.96); }
+.chip.sel { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+
+.card {
+  background: var(--surface); border: 1px solid var(--outline);
+  border-radius: var(--r-lg); padding: var(--sp-4);
+  box-shadow: var(--el-1); margin-bottom: var(--sp-4);
+}
+.field { margin-bottom: var(--sp-3); }
+.field label { display: block; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--on-variant); margin-bottom: var(--sp-1); font-weight: 600; }
+.field input, .field select {
+  width: 100%; min-height: var(--tap-min);
+  background: var(--surface-1); color: var(--on-surface);
+  border: 1px solid var(--outline); border-radius: var(--r-md);
+  padding: 0 var(--sp-3); font-size: var(--fs-body); font-family: var(--font);
+}
+.field input:focus, .field select:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.grid2 .field { margin-bottom: 0; }
+.optrow { border-top: 1px solid var(--outline); margin-top: var(--sp-4); padding-top: var(--sp-3); }
+.optrow .field:last-child { margin-bottom: 0; }
+
+.result { background: var(--surface-1); }
+.result .keep { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: 800; }
+.result .keep.neg { color: var(--danger); }
+.result .keep.pos { color: var(--success); }
+.result .margin { color: var(--on-variant); font-size: var(--fs-label); }
+.lines { margin-top: var(--sp-3); border-top: 1px solid var(--outline); }
+.lines .row {
+  display: flex; justify-content: space-between; gap: var(--sp-3);
+  padding: var(--sp-2) 0; border-bottom: 1px solid var(--outline);
+  font-size: var(--fs-label); line-height: var(--lh-label);
+}
+.lines .row span:first-child { color: var(--on-variant); }
+.lines .row.total { font-weight: 700; }
+.lines .row.total span:first-child { color: var(--on-surface); }
+.btnrow { display: flex; gap: var(--sp-2); margin-top: var(--sp-3); flex-wrap: wrap; }
+.btn {
+  min-height: var(--tap-min); padding: 0 var(--sp-4);
+  border-radius: var(--r-full); border: 1px solid var(--outline);
+  background: var(--surface-2); color: var(--on-surface);
+  font-size: var(--fs-label); font-weight: 700; cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-standard);
+}
+.btn:active { transform: scale(.96); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.btn.danger { background: var(--danger-dim); border-color: var(--danger); color: var(--danger); }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+
+.preset, .prod {
+  display: flex; gap: var(--sp-3); align-items: center;
+  width: 100%; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--outline);
+  border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-2); color: var(--on-surface); font-family: var(--font);
+  transition: transform var(--dur-1) var(--ease-standard);
+}
+.preset:active, .prod:active { transform: scale(.98); }
+.preset .meta, .prod .meta { flex: 1; }
+.preset .name, .prod .name { font-size: var(--fs-body); font-weight: 700; display: block; }
+.preset .sub, .prod .sub { font-size: var(--fs-caption); color: var(--on-variant); display: block; }
+.preset .cost, .prod .cost { font-weight: 700; color: var(--primary); white-space: nowrap; }
+.prod .acts { display: flex; gap: var(--sp-1); }
+.prod .acts button {
+  min-width: 40px; min-height: 40px; border-radius: var(--r-md);
+  border: 1px solid var(--outline); background: var(--surface-2); color: var(--on-surface);
+  font-size: var(--fs-label); cursor: pointer;
+}
+.prod .acts button.del { background: var(--danger-dim); color: var(--danger); border-color: var(--danger); }
+
+table.batch { width: 100%; border-collapse: collapse; font-size: var(--fs-caption); line-height: var(--lh-caption); }
+table.batch th, table.batch td { padding: var(--sp-2); border-bottom: 1px solid var(--outline); text-align: right; }
+table.batch th:first-child, table.batch td:first-child { text-align: left; }
+table.batch td.neg { color: var(--danger); }
+table.batch td.pos { color: var(--success); }
+.tablescroll { overflow-x: auto; }
+
+details.feebox { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--r-lg); margin-bottom: var(--sp-3); box-shadow: var(--el-1); }
+details.feebox summary {
+  min-height: var(--tap-min); display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4); font-weight: 700; cursor: pointer; list-style: none;
+}
+details.feebox summary::-webkit-details-marker { display: none; }
+details.feebox .body { padding: 0 var(--sp-4) var(--sp-4); }
+details.feebox .src { font-size: var(--fs-caption); color: var(--on-variant); margin-top: var(--sp-2); }
+
+nav.bottomnav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  height: var(--nav-h);
+  background: var(--surface); border-top: 1px solid var(--outline);
+  display: flex; justify-content: center;
+}
+nav.bottomnav .inner { display: flex; width: 100%; max-width: 560px; }
+nav.bottomnav button {
+  flex: 1; background: none; border: none; cursor: pointer;
+  color: var(--on-variant); font-family: var(--font);
+  font-size: var(--fs-caption); font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: var(--nav-h);
+  transition: color var(--dur-2) var(--ease-standard);
+}
+nav.bottomnav button .ic { font-size: 20px; line-height: 1; }
+nav.bottomnav button.sel { color: var(--primary); }
+
+.sheetwrap {
+  position: fixed; inset: 0; z-index: 40; display: none;
+  background: var(--scrim);
+}
+.sheetwrap.open { display: block; }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-width: 560px; margin: 0 auto;
+  background: var(--surface); border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+  border: 1px solid var(--outline); border-bottom: none;
+  padding: var(--sp-5) var(--page-pad) var(--sp-6);
+  box-shadow: var(--el-3);
+  animation: rise var(--dur-4) var(--ease-emph-decelerate);
+  max-height: 86vh; overflow-y: auto;
+}
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.sheet h3 { font-size: var(--fs-title); line-height: var(--lh-title); margin-bottom: var(--sp-2); }
+.sheet ul { margin: var(--sp-3) 0 var(--sp-4) var(--sp-5); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--on-variant); }
+.sheet .stack { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-3); }
+.sheet .stack .btn { width: 100%; }
+.menuitem {
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%;
+  min-height: var(--tap-min); padding: var(--sp-2) 0;
+  background: none; border: none; border-bottom: 1px solid var(--outline);
+  color: var(--on-surface); font-family: var(--font); font-size: var(--fs-body);
+  text-align: left; cursor: pointer;
+}
+.menuitem:last-child { border-bottom: none; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--sp-4)); z-index: 50;
+  transform: translateX(-50%);
+  background: var(--surface-3); color: var(--on-surface);
+  border: 1px solid var(--outline); border-radius: var(--r-full);
+  padding: var(--sp-2) var(--sp-4); font-size: var(--fs-label);
+  box-shadow: var(--el-2); display: none; max-width: 88vw; text-align: center;
+}
+.toast.show { display: block; animation: fadein var(--dur-2) var(--ease-standard); }
+.backbtn {
+  display: inline-flex; align-items: center; min-height: var(--tap-min);
+  background: none; border: none; color: var(--primary);
+  font-weight: 700; font-size: var(--fs-body); font-family: var(--font);
+  cursor: pointer; padding: var(--sp-2) 0; margin-bottom: var(--sp-2);
+}
+.promo-row { display: flex; gap: var(--sp-2); margin-top: var(--sp-3); }
+.promo-row input {
+  flex: 1; min-height: var(--tap-min); background: var(--surface-1); color: var(--on-surface);
+  border: 1px solid var(--outline); border-radius: var(--r-md); padding: 0 var(--sp-3);
+  font-size: var(--fs-body); font-family: var(--font);
+}
+.promo-status { font-size: var(--fs-label); line-height: var(--lh-label); margin-top: var(--sp-2); min-height: 18px; }
+.promo-status.err { color: var(--danger); }
+.promo-status.ok { color: var(--success); }
+.price-line { font-size: 24px; font-weight: 800; margin-top: var(--sp-2); }
+.price-line small { font-size: var(--fs-label); font-weight: 600; color: var(--on-variant); }
+.sheet ul.ticks { margin: var(--sp-3) 0 var(--sp-4) var(--sp-5); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--on-variant); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="appbar">
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>POD Profit Calculator<small>What you actually keep, per order</small></h1>
+  </header>
+
+  <main>
+    <!-- ============ CALC VIEW ============ -->
+    <section class="view active" id="view-calc">
+      <h2 class="vtitle">Calculator</h2>
+      <div class="chips" id="mktChips"></div>
+
+      <div class="card">
+        <div class="grid2">
+          <div class="field"><label for="inPrice">Selling price ($)</label><input id="inPrice" type="number" inputmode="decimal" min="0" step="0.01" value="28.00"></div>
+          <div class="field"><label for="inShip">Shipping charged ($)</label><input id="inShip" type="number" inputmode="decimal" min="0" step="0.01" value="4.99"></div>
+        </div>
+        <div class="grid2" style="margin-top:var(--sp-3)">
+          <div class="field"><label for="inBase">Product base cost ($)</label><input id="inBase" type="number" inputmode="decimal" min="0" step="0.01" value="11.29"></div>
+          <div class="field"><label for="inShipCost">Shipping you pay ($)</label><input id="inShipCost" type="number" inputmode="decimal" min="0" step="0.01" value="4.95"></div>
+        </div>
+        <div class="field" style="margin-top:var(--sp-3)"><label for="inOther">Other costs — packaging, inserts ($)</label><input id="inOther" type="number" inputmode="decimal" min="0" step="0.01" value="0.00"></div>
+
+        <div class="optrow" id="opt-etsy">
+          <div class="field"><label for="inOffsite">Etsy Offsite Ads scenario</label>
+            <select id="inOffsite">
+              <option value="0">No Offsite Ads sale</option>
+              <option value="12">Offsite Ads — 12% (shops over $10k/yr)</option>
+              <option value="15">Offsite Ads — 15% (standard)</option>
+            </select></div>
+          <p class="note">Offsite Ads fees apply only when an ad click brings the sale, and are capped per order. Fee math: Etsy's transaction fee is charged on price <b>plus</b> the shipping you charge.</p>
+        </div>
+
+        <div class="optrow" id="opt-amazon" hidden>
+          <div class="field"><label for="inAmzCat">Amazon category</label>
+            <select id="inAmzCat">
+              <option value="clothing">Clothing &amp; Accessories (tiered 5/10/17%)</option>
+              <option value="standard">Most other categories (15%)</option>
+            </select></div>
+          <div class="field"><label for="inAmzPlan">Selling plan</label>
+            <select id="inAmzPlan">
+              <option value="individual">Individual — per-item fee applies</option>
+              <option value="professional">Professional — $39.99/mo, no per-item fee</option>
+            </select></div>
+          <p class="note">Referral fee is charged on price + shipping, with a per-item minimum. Clothing rates are tiered on the total sales price.</p>
+        </div>
+
+        <div class="optrow" id="opt-ebay" hidden>
+          <p class="note">eBay's final value fee is charged on the total amount of the sale (price + shipping; sales tax too, when collected). Payment processing is included — there is no separate processing fee. First 250 listings a month carry no insertion fee.</p>
+        </div>
+
+        <div class="optrow" id="opt-shopify" hidden>
+          <div class="field"><label for="inShopPlan">Shopify plan</label>
+            <select id="inShopPlan">
+              <option value="basic">Basic</option>
+              <option value="grow">Grow</option>
+              <option value="advanced">Advanced</option>
+            </select></div>
+          <div class="field"><label for="inShopGateway">Payments</label>
+            <select id="inShopGateway">
+              <option value="shopify">Shopify Payments</option>
+              <option value="third">Third-party gateway (Shopify adds its fee)</option>
+            </select></div>
+          <p class="note">Your monthly plan price isn't a per-order cost, so it isn't deducted here — the per-order card rate is.</p>
+        </div>
+
+        <div class="optrow" id="opt-tiktok" hidden>
+          <div class="field"><label for="inTikAff">Creator affiliate commission (%)</label><input id="inTikAff" type="number" inputmode="decimal" min="0" step="0.5" value="0"></div>
+          <p class="note">TikTok's published US referral fee is 6% for most categories and already includes payment processing. Some sellers report an 8% rate since August 2026 — the rate is editable in Fees, and your Seller Center rate is the one that applies to you.</p>
+        </div>
+      </div>
+
+      <div class="card result" id="resultCard" aria-live="polite"></div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="saveProdBtn" type="button">Save as product</button>
+        <button class="btn" id="gotoPresetsBtn" type="button">Load a preset</button>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTS VIEW ============ -->
+    <section class="view" id="view-products">
+      <h2 class="vtitle">Products</h2>
+      <p class="note" style="margin-bottom:var(--sp-3)">Starter presets use each provider's published starting prices (US, checked Nov 2026). Prices vary by size, color, print provider and plan — every number stays editable, and tapping a preset loads it into the calculator.</p>
+      <div id="presetList"></div>
+      <div class="card" id="prod-lock" style="display:none">
+        <h3 style="margin-bottom:var(--sp-2)">🔒 Saved products — Pro</h3>
+        <p class="note" style="font-size:var(--fs-body); line-height:var(--lh-body)">Your own product catalog — real provider costs saved on this device, reusable in one tap, and the batch margin table across every marketplace — is part of Pro.</p>
+        <div class="btnrow"><button class="btn primary" type="button" data-gopro>Unlock Pro — $0.99</button></div>
+        <p class="note">One payment, yours forever. The Etsy calculator and the starter presets stay free.</p>
+      </div>
+      <div id="myProdWrap">
+        <h2 class="vtitle" style="margin-top:var(--sp-5)">My saved products</h2>
+        <div id="myProdList"></div>
+        <div class="btnrow"><button class="btn primary" id="addProdBtn" type="button">Add product</button></div>
+      </div>
+    </section>
+
+    <!-- ============ BATCH VIEW ============ -->
+    <section class="view" id="view-batch">
+      <h2 class="vtitle">Batch margin table</h2>
+      <div class="card" id="batch-lock" style="display:none">
+        <h3 style="margin-bottom:var(--sp-2)">🔒 Batch margin table — Pro</h3>
+        <p class="note" style="font-size:var(--fs-body); line-height:var(--lh-body)">Every saved product × every marketplace at a glance — Etsy, Amazon, eBay, Shopify and TikTok Shop side by side — is part of Pro.</p>
+        <div class="btnrow"><button class="btn primary" type="button" data-gopro>Unlock Pro — $0.99</button></div>
+        <p class="note">One payment, yours forever. The Etsy calculator stays free.</p>
+      </div>
+      <div id="batchWrap"></div>
+    </section>
+
+    <!-- ============ FEES VIEW ============ -->
+    <section class="view" id="view-fees">
+      <h2 class="vtitle">Fee schedules</h2>
+      <p class="note" style="margin-bottom:var(--sp-3)">Defaults were verified against each marketplace's own published fee pages on <b>Nov 16, 2026</b> (sources in About). Fees change — every field here is editable, and your edits are saved on this device.</p>
+      <div id="feeBoxes"></div>
+    </section>
+
+    <!-- ============ ABOUT VIEW ============ -->
+    <section class="view" id="view-about">
+      <button class="backbtn" id="about-back" type="button">‹ <span id="about-back-dest">Calc</span></button>
+      <h2 class="vtitle">About &amp; sources</h2>
+      <div class="card">
+        <h3 style="margin-bottom:var(--sp-2)">Free &amp; Pro</h3>
+        <p class="note" style="margin-bottom:var(--sp-2)"><b>Free, forever:</b> the full Etsy calculator with every fee itemized, Etsy fee editing, and the starter presets — the core job of the app, never paywalled.</p>
+        <p class="note" style="margin-bottom:var(--sp-2)"><b>Pro — $0.99, one time:</b> the Amazon, eBay, Shopify and TikTok Shop calculators; Etsy Offsite Ads scenario modeling at the 12% and 15% tiers; saved products; and the batch margin table. No subscription, no ads, no account.</p>
+        <p class="note" id="gf-note" style="display:none">You bought this app before it went free — Pro is on permanently for you, no purchase needed. Thank you.</p>
+      </div>
+      <div class="card">
+        <p style="margin-bottom:var(--sp-3)"><b>POD Profit Calculator</b> shows print-on-demand sellers what they actually keep on an order after the marketplace takes its cut. It runs fully offline and stores everything on your device — no account, no tracking, nothing leaves your phone.</p>
+        <p class="note" style="margin-bottom:var(--sp-2)"><b>Fee sources (verified Nov 16, 2026):</b></p>
+        <p class="note">• Etsy — Fees &amp; Payments Policy and Etsy Payments Policy (etsy.com/legal): $0.20 listing fee; 6.5% transaction fee on price + shipping + gift wrap; US payment processing 3% + $0.25 on the order total; Offsite Ads 15%, or 12% once a shop passes $10,000 in 365 days, capped at $100 per order. US sellers pay no regulatory operating fee.</p>
+        <p class="note">• eBay — Seller Center “Seller fees”: final value fee 13.6% on the total amount of the sale up to $7,500 per item (2.35% above), plus a per-order fee of $0.30 (orders $10 or less) or $0.40; payment processing included.</p>
+        <p class="note">• Amazon — Selling on Amazon fee schedule: referral fee on price + shipping; Clothing &amp; Accessories 5% (≤$15) / 10% ($15.01–$20) / 17% (&gt;$20) of the total sales price; $0.30 per-item minimum; Individual plan $0.99 per item sold.</p>
+        <p class="note">• Shopify — Pricing page (US): Shopify Payments online card rates 2.9% + 30¢ (Basic), 2.7% + 30¢ (Grow), 2.5% + 30¢ (Advanced); third-party gateway fee 2% / 1% / 0.6% by plan.</p>
+        <p class="note">• TikTok Shop — Seller Academy referral fee table (US): 6% for most categories (5% select jewelry &amp; pre-owned), on the amount the customer pays including shipping, payment processing included. Trade reports of an 8% rate from August 2026 are not reflected in TikTok's published table — check your Seller Center.</p>
+        <p class="note" style="margin-top:var(--sp-2)">Preset prices: Printify catalog starting prices and Printful's public catalog, checked Nov 2026. This app is a planning tool, not financial advice.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:var(--sp-2)">Your data</h3>
+        <p class="note" style="margin-bottom:var(--sp-3)">Products, fee edits and calculator state live only in this app's on-device storage.</p>
+        <button class="btn danger" id="resetBtn" type="button">Reset all app data</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- More sheet -->
+<div class="sheetwrap" id="moreSheetWrap">
+  <div class="sheet" role="dialog" aria-label="More">
+    <button class="backbtn" id="more-back" type="button">‹ <span id="more-back-dest">Calc</span></button>
+    <h3>More</h3>
+    <div style="border-bottom:1px solid var(--outline); padding-bottom:var(--sp-3); margin-bottom:var(--sp-2)">
+      <p style="font-weight:700" id="pro-state-title">Free version</p>
+      <p class="note" id="pro-state-sub">The Etsy calculator is fully free. Pro adds the other four marketplaces, Offsite Ads scenarios, saved products and the batch table.</p>
+      <div class="price-line">$0.99 <small>· one time · no subscription · no ads</small></div>
+      <div class="stack">
+        <button class="btn primary" id="btn-gopro" type="button">Unlock Pro — $0.99</button>
+        <button class="btn" id="btn-restore-purchase" type="button">Restore purchase</button>
+        <button class="btn" id="btn-pro-screen" type="button">What Pro adds</button>
+      </div>
+      <p class="note" id="billing-status" style="margin-top:var(--sp-2)"></p>
+        <p class="promo-status" id="promo-more-status"></p>
+      </div>
+    </div>
+    <button class="menuitem" id="moreAbout" type="button">ℹ️ <span>About &amp; fee sources</span></button>
+    <button class="menuitem" id="moreClose" type="button">✕ <span>Close</span></button>
+  </div>
+</div>
+
+<!-- Product editor sheet -->
+<div class="sheetwrap" id="prodSheetWrap">
+  <div class="sheet" role="dialog" aria-label="Product editor">
+    <button class="backbtn" id="pe-back" type="button">‹ <span id="pe-back-dest">Products</span></button>
+    <h3 id="prodSheetTitle">Add product</h3>
+    <div class="field"><label for="peName">Product name</label><input id="peName" type="text" maxlength="60" placeholder="e.g. Bella+Canvas 3001 — my provider"></div>
+    <div class="grid2">
+      <div class="field"><label for="pePrice">Selling price ($)</label><input id="pePrice" type="number" inputmode="decimal" min="0" step="0.01"></div>
+      <div class="field"><label for="peShip">Shipping charged ($)</label><input id="peShip" type="number" inputmode="decimal" min="0" step="0.01"></div>
+    </div>
+    <div class="grid2" style="margin-top:var(--sp-3)">
+      <div class="field"><label for="peBase">Base cost ($)</label><input id="peBase" type="number" inputmode="decimal" min="0" step="0.01"></div>
+      <div class="field"><label for="peShipCost">Shipping you pay ($)</label><input id="peShipCost" type="number" inputmode="decimal" min="0" step="0.01"></div>
+    </div>
+    <div class="stack">
+      <button class="btn primary" id="peSave" type="button">Save product</button>
+      <button class="btn" id="peCancel" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pro sheet -->
+<div class="sheetwrap" id="proSheetWrap">
+  <div class="sheet" role="dialog" aria-label="Pro">
+    <button class="backbtn" id="pro-back" type="button">‹ <span id="pro-back-dest">Calc</span></button>
+    <h3>POD Profit Calculator Pro</h3>
+    <p class="note" style="font-size:var(--fs-body); line-height:var(--lh-body)">The Etsy calculator is free forever — Pro opens every marketplace and the tools that price a whole catalog at once.</p>
+    <div class="price-line">$0.99 <small>· one time · no subscription · no ads</small></div>
+    <p style="font-weight:700; margin-top:var(--sp-4)">What Pro adds</p>
+    <ul class="ticks">
+      <li><b>All five marketplaces</b> — Amazon, eBay, Shopify and TikTok Shop calculators beside Etsy, each with its real fee structure itemized</li>
+      <li><b>Etsy Offsite Ads scenarios</b> — model the 12% and 15% tiers, with the per-order cap applied</li>
+      <li><b>Saved products</b> — your catalog with its real provider costs, reusable in one tap</li>
+      <li><b>Batch margin table</b> — every product × every marketplace at a glance</li>
+    </ul>
+    <p style="font-weight:700">What Pro never changes</p>
+    <ul class="ticks">
+      <li>The Etsy calculator stays fully functional and free, fee editing included</li>
+      <li>No account, no ads, no tracking — everything stays on your device</li>
+    </ul>
+    <div class="stack">
+      <button class="btn primary" id="btn-buy" type="button">Unlock Pro — $0.99</button>
+      <button class="btn" id="btn-buy-restore" type="button">Restore a past purchase</button>
+    </div>
+    <p class="note" id="pro-billing-status" style="margin-top:var(--sp-2)"></p>
+      <p class="promo-status" id="promo-pro-status"></p>
+    </div>
+    <div class="stack"><button class="btn" id="btn-pro-close" type="button">Not now</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="bottomnav"><div class="inner">
+  <button type="button" data-nav="calc" class="sel"><span class="ic">🧮</span>Calc</button>
+  <button type="button" data-nav="products"><span class="ic">👕</span>Products</button>
+  <button type="button" data-nav="batch"><span class="ic">📊</span>Batch</button>
+  <button type="button" data-nav="fees"><span class="ic">⚙️</span>Fees</button>
+  <button type="button" data-nav="more"><span class="ic">•••</span>More</button>
+</div></nav>
+
+<script>
+"use strict";
+/* ================= FEE ENGINE (pure — no DOM) ================= */
+// ===ENGINE-BEGIN===
+var MARKETPLACES = [
+  { id: "etsy",    name: "Etsy" },
+  { id: "amazon",  name: "Amazon" },
+  { id: "ebay",    name: "eBay" },
+  { id: "shopify", name: "Shopify" },
+  { id: "tiktok",  name: "TikTok Shop" }
+];
+
+/* Defaults verified against each marketplace's own published fee pages, 2026-11-16.
+   Sources are cited in FEES-SOURCES.md and in the app's About view. */
+var DEFAULT_SETTINGS = {
+  etsy:    { listing: 0.20, txnPct: 6.5, procPct: 3.0, procFlat: 0.25, regPct: 0.0, offsiteCap: 100.00 },
+  amazon:  { stdPct: 15.0, band1Max: 15.00, band1Pct: 5.0, band2Max: 20.00, band2Pct: 10.0, band3Pct: 17.0, minFee: 0.30, perItem: 0.99 },
+  ebay:    { fvPct: 13.6, tierMax: 7500.00, tierPct: 2.35, orderFeeThreshold: 10.00, orderFeeLow: 0.30, orderFeeHigh: 0.40, insertion: 0.00 },
+  shopify: { cardFlat: 0.30,
+             plans: { basic:    { cardPct: 2.9, thirdPct: 2.0 },
+                      grow:     { cardPct: 2.7, thirdPct: 1.0 },
+                      advanced: { cardPct: 2.5, thirdPct: 0.6 } } },
+  tiktok:  { refPct: 6.0, affPct: 0.0 }
+};
+
+function round2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+function pctOf(base, pct) { return round2(base * pct / 100); }
+function num(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+
+/* inp: { price, ship, base, shipCost, other,
+          offsite (etsy pct 0|12|15), amzCat, amzPlan, shopPlan, shopGateway, tikAff }
+   Returns { revenue, lines:[{label, amount}], totalFees, totalCosts, profit, marginPct } */
+function computeOrder(mkt, inp, S) {
+  var P = num(inp.price), SH = num(inp.ship), T = round2(P + SH);
+  var lines = [];
+  function add(label, amount) { lines.push({ label: label, amount: round2(amount) }); }
+
+  if (mkt === "etsy") {
+    var e = S.etsy;
+    add("Listing fee", e.listing);
+    add("Transaction fee " + e.txnPct + "% of price + shipping", pctOf(T, e.txnPct));
+    add("Payment processing " + e.procPct + "% + $" + e.procFlat.toFixed(2), pctOf(T, e.procPct) + e.procFlat);
+    if (num(e.regPct) > 0) add("Regulatory operating fee " + e.regPct + "%", pctOf(T, e.regPct));
+    var off = num(inp.offsite);
+    if (off > 0) add("Offsite Ads fee " + off + "% (capped at $" + e.offsiteCap.toFixed(2) + ")", Math.min(pctOf(T, off), e.offsiteCap));
+  } else if (mkt === "amazon") {
+    var a = S.amazon, rate, rateLabel;
+    if (inp.amzCat === "standard") { rate = a.stdPct; rateLabel = a.stdPct + "%"; }
+    else if (T <= a.band1Max) { rate = a.band1Pct; rateLabel = a.band1Pct + "% tier (total ≤ $" + a.band1Max.toFixed(2) + ")"; }
+    else if (T <= a.band2Max) { rate = a.band2Pct; rateLabel = a.band2Pct + "% tier (total ≤ $" + a.band2Max.toFixed(2) + ")"; }
+    else { rate = a.band3Pct; rateLabel = a.band3Pct + "% tier (total > $" + a.band2Max.toFixed(2) + ")"; }
+    add("Referral fee " + rateLabel, Math.max(pctOf(T, rate), a.minFee));
+    if (inp.amzPlan !== "professional" && num(a.perItem) > 0) add("Individual plan per-item fee", a.perItem);
+  } else if (mkt === "ebay") {
+    var b = S.ebay;
+    var fv = pctOf(Math.min(T, b.tierMax), b.fvPct) + (T > b.tierMax ? pctOf(T - b.tierMax, b.tierPct) : 0);
+    add("Final value fee " + b.fvPct + "% of total sale", fv);
+    add("Per-order fee", T <= b.orderFeeThreshold ? b.orderFeeLow : b.orderFeeHigh);
+    if (num(b.insertion) > 0) add("Insertion fee", b.insertion);
+  } else if (mkt === "shopify") {
+    var plan = S.shopify.plans[inp.shopPlan] || S.shopify.plans.basic;
+    add("Card processing " + plan.cardPct + "% + $" + S.shopify.cardFlat.toFixed(2), pctOf(T, plan.cardPct) + S.shopify.cardFlat);
+    if (inp.shopGateway === "third") add("Third-party gateway fee " + plan.thirdPct + "%", pctOf(T, plan.thirdPct));
+  } else if (mkt === "tiktok") {
+    var t = S.tiktok;
+    add("Referral fee " + t.refPct + "% (processing included)", pctOf(T, t.refPct));
+    var aff = (inp.tikAff === null || inp.tikAff === undefined || inp.tikAff === "") ? num(t.affPct) : num(inp.tikAff);
+    if (aff > 0) add("Creator affiliate commission " + aff + "%", pctOf(T, aff));
+  }
+
+  var totalFees = round2(lines.reduce(function (s, l) { return s + l.amount; }, 0));
+  var totalCosts = round2(num(inp.base) + num(inp.shipCost) + num(inp.other));
+  var profit = round2(T - totalFees - totalCosts);
+  return { revenue: T, lines: lines, totalFees: totalFees, totalCosts: totalCosts,
+           profit: profit, marginPct: T > 0 ? round2(profit / T * 100) : 0 };
+}
+// ===ENGINE-END===
+
+/* ================= APP STATE ================= */
+var LS_SETTINGS = "podcalc.settings.v1", LS_PRODUCTS = "podcalc.products.v1", LS_LAST = "podcalc.last.v1";
+
+function deepMerge(base, over) {
+  var out = JSON.parse(JSON.stringify(base));
+  if (!over || typeof over !== "object") return out;
+  Object.keys(over).forEach(function (k) {
+    if (over[k] && typeof over[k] === "object" && !Array.isArray(over[k]) && out[k] && typeof out[k] === "object") out[k] = deepMerge(out[k], over[k]);
+    else if (over[k] !== undefined) out[k] = over[k];
+  });
+  return out;
+}
+function lsGet(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+var settings = deepMerge(DEFAULT_SETTINGS, lsGet(LS_SETTINGS, null));
+var products = lsGet(LS_PRODUCTS, []);
+var last = lsGet(LS_LAST, { mkt: "etsy" });
+var curMkt = last.mkt || "etsy";
+var editId = null;
+
+var PRESETS = [
+  { name: "Bella+Canvas 3001 Tee — Printify", provider: "Printify (Printify Choice routing)", base: 11.29, shipCost: 4.95, src: "Printify catalog starting price + US shipping, Nov 2026" },
+  { name: "Bella+Canvas 3001 Tee — Printful", provider: "Printful (Free plan)", base: 11.92, shipCost: 4.95, src: "Printful public catalog + US shipping rates, Sep–Nov 2026" },
+  { name: "Gildan 18000 Crewneck — Printful", provider: "Printful (Free plan)", base: 19.17, shipCost: 8.79, src: "Printful public catalog + US shipping rates, Sep–Nov 2026" },
+  { name: "11 oz Mug — Printful", provider: "Printful (Free plan)", base: 6.07, shipCost: 4.99, src: "Printful public catalog + US shipping rates, Sep–Nov 2026" }
+];
+
+/* ================= HELPERS ================= */
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2); }
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+function readInputs() {
+  return {
+    price: $("inPrice").value, ship: $("inShip").value,
+    base: $("inBase").value, shipCost: $("inShipCost").value, other: $("inOther").value,
+    offsite: $("inOffsite").value, amzCat: $("inAmzCat").value, amzPlan: $("inAmzPlan").value,
+    shopPlan: $("inShopPlan").value, shopGateway: $("inShopGateway").value, tikAff: $("inTikAff").value
+  };
+}
+function persistLast() {
+  var i = readInputs();
+  lsSet(LS_LAST, { mkt: curMkt, inputs: i });
+}
+
+
+/* ================= PRO / BILLING / PROMO / GRANDFATHERING (v1.2) =================
+   Free: the full Etsy calculator, fee editing, starter presets.
+   Pro (pro_unlock, $0.99 one time): Amazon/eBay/Shopify/TikTok calculators,
+   Etsy Offsite Ads scenarios, saved products, batch margin table.
+   Fleet pattern (RowOnce v1.1.1): buy() with ZERO arguments; __onBilling
+   parses the native-pushed JSON STRING. */
+var LSPRO = "podcalc.pro.v1", LSPROMO = "podcalc.promo.v1", LSPGUARD = "podcalc.promo.guard.v1";
+var LSGF = "podcalc.grandfathered.v1", LSGFCHECK = "podcalc.gf.checked.v1";
+/* Flip build released 2026-12-04; cutoff 2026-12-06T00:00:00Z — every
+   paid-era install predates it; no fresh install of this free build can. */
+var FLIP_CUTOFF_MS = 1796515200000;
+var promoPro = false, grandfathered = false;
+function purchaseOwned() { try { return localStorage.getItem(LSPRO) === "1"; } catch (e) { return false; } }
+function isPro() { return purchaseOwned() || promoPro || grandfathered; }
+function refreshPro() {
+  promoPro = false; grandfathered = false;
+  promoPro = false; /* iOS cut: promo-code entry removed (2026-12-02 ruling) — no writer on this platform */
+  try { grandfathered = localStorage.getItem(LSGF) === "1"; } catch (e) {}
+}
+/* Grandfathering — evaluated once, on this build's first run, before any
+   of this build's own writes can look like legacy data. Leg A: the paid
+   v1.1 build's own localStorage keys are already on the device. Leg B:
+   the native shell reports firstInstallTime before the flip cutoff.
+   KNOWN LIMITATION (BUILD-RECORD): the grant is local — a reinstall
+   after the flip loses it; pro_unlock purchases restore via the App Store. */
+function checkGrandfather() {
+  try { if (localStorage.getItem(LSGFCHECK) === "1") return; } catch (e) {}
+  var grant = false;
+  try {
+    if (localStorage.getItem(LS_PRODUCTS) || localStorage.getItem(LS_SETTINGS) || localStorage.getItem(LS_LAST)) grant = true;
+  } catch (e) {}
+  try {
+    if (window.AndroidBridge && AndroidBridge.getInstallInfo) {
+      var info = JSON.parse(AndroidBridge.getInstallInfo());
+      var fit = +info.firstInstallTime || 0;
+      if (fit > 0 && fit < FLIP_CUTOFF_MS) grant = true;
+    }
+  } catch (e) {}
+  try {
+    if (grant) localStorage.setItem(LSGF, "1");
+    localStorage.setItem(LSGFCHECK, "1");
+  } catch (e) {}
+  refreshPro();
+}
+/* ---------- promo codes: REMOVED on iOS (Jim's 2026-12-02 ruling: promo-code entry never ships on iOS). The promo grant path has no writer on this platform; promoPro stays false. ---------- */
+/* ---------- billing glue (fleet contract) ---------- */
+function billingLine(txt) { $("billing-status").textContent = txt; $("pro-billing-status").textContent = txt; }
+var billingSeq = 0;
+function buyPro() {
+  if (isPro()) { billingLine("Pro is already on for this device."); return; }
+  if (window.BillingBridge && BillingBridge.buy) {
+    billingLine("Opening App Store checkout…");
+    var seq = billingSeq;
+    setTimeout(function () { if (billingSeq === seq && !isPro())
+      billingLine("The App Store didn't respond — nothing was charged. Check your connection, or use Restore if you already bought Pro."); }, 7000);
+    BillingBridge.buy();
+  } else {
+    billingLine("App Store billing isn't available in this preview — nothing was charged.");
+  }
+}
+function restorePurchase() {
+  if (window.BillingBridge && BillingBridge.restore) {
+    billingLine("Checking the App Store for a past purchase…");
+    var seq = billingSeq;
+    setTimeout(function () { if (billingSeq === seq && !isPro())
+      billingLine("The App Store didn't respond — nothing was changed."); }, 8000);
+    BillingBridge.restore();
+  } else billingLine("App Store billing isn't available in this preview.");
+}
+window.__onBilling = function (b) {
+  try {
+    if (!b) return;
+    if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { return; } }
+    billingSeq++;
+    if (b.owned) { try { localStorage.setItem(LSPRO, "1"); } catch (e) {} refreshPro();
+      billingLine("Pro is active on this device."); }
+    else if (b.status === "ready") { billingLine("The App Store is ready" + (b.price ? " — Pro is " + b.price + ", one time." : ".")); }
+    else if (b.status === "unavailable") { billingLine("App Store billing is unavailable on this device right now."); }
+    else if (b.status === "connecting") { billingLine("Connecting to the App Store…"); }
+    if (b.debug && b.status !== "ready" && !b.owned) billingLine("App Store billing: " + b.status + " (" + b.debug + ")");
+    renderProState(); renderAll();
+  } catch (e) {}
+};
+window.__onNativeResume = function () {};
+function renderProState() {
+  var pro = isPro();
+  if (pro && grandfathered && !purchaseOwned()) {
+    $("pro-state-title").textContent = "Pro — you bought this app";
+    $("pro-state-sub").textContent = "You paid for this app before it went free, so Pro is on permanently. Thank you.";
+  } else {
+    $("pro-state-title").textContent = pro ? "Pro is on" : "Free version";
+    $("pro-state-sub").textContent = pro
+      ? "Every marketplace is open — plus Offsite Ads scenarios, saved products and the batch table. Thank you."
+      : "The Etsy calculator is fully free. Pro adds the other four marketplaces, Offsite Ads scenarios, saved products and the batch table.";
+  }
+  var gf = $("gf-note"); if (gf) gf.style.display = (grandfathered && !purchaseOwned()) ? "block" : "none";
+  $("btn-gopro").style.display = pro ? "none" : "";
+  $("btn-buy").style.display = pro ? "none" : "";
+  $("prod-lock").style.display = pro ? "none" : "block";
+  $("myProdWrap").style.display = pro ? "block" : "none";
+  $("batch-lock").style.display = pro ? "none" : "block";
+  $("batchWrap").style.display = pro ? "block" : "none";
+}
+function openProSheet() { openSheet("proSheetWrap"); }
+checkGrandfather();
+refreshPro();
+
+/* ================= RENDER: CALC ================= */
+function renderChips() {
+  $("mktChips").innerHTML = MARKETPLACES.map(function (m) {
+    return '<button type="button" class="chip' + (curMkt === m.id ? " sel" : "") + '" data-mkt="' + m.id + '">' + m.name + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#mktChips .chip"), function (c) {
+    c.addEventListener("click", function () {
+      var m = c.getAttribute("data-mkt");
+      if (m !== "etsy" && !isPro()) { openProSheet(); return; }
+      curMkt = m; persistLast(); renderAll();
+    });
+  });
+}
+function renderOptions() {
+  ["etsy", "amazon", "ebay", "shopify", "tiktok"].forEach(function (id) {
+    $("opt-" + id).hidden = curMkt !== id;
+  });
+}
+function renderResult() {
+  var r = computeOrder(curMkt, readInputs(), settings);
+  var mName = MARKETPLACES.filter(function (x) { return x.id === curMkt; })[0].name;
+  var rows = r.lines.map(function (l) {
+    return '<div class="row"><span>' + l.label + '</span><span>-' + fmt(l.amount) + "</span></div>";
+  }).join("");
+  $("resultCard").innerHTML =
+    '<p class="note">' + mName + " — you keep</p>" +
+    '<div class="keep ' + (r.profit < 0 ? "neg" : "pos") + '">' + fmt(r.profit) + "</div>" +
+    '<div class="margin">' + r.marginPct.toFixed(1) + "% margin on " + fmt(r.revenue) + " revenue</div>" +
+    '<div class="lines">' + rows +
+    '<div class="row"><span>Total marketplace fees</span><span>-' + fmt(r.totalFees) + "</span></div>" +
+    '<div class="row"><span>Your product + shipping costs</span><span>-' + fmt(r.totalCosts) + "</span></div>" +
+    '<div class="row total"><span>Profit per order</span><span>' + fmt(r.profit) + "</span></div></div>";
+}
+
+/* ================= RENDER: PRODUCTS ================= */
+function renderProducts() {
+  $("presetList").innerHTML = PRESETS.map(function (p, i) {
+    return '<button type="button" class="preset" data-preset="' + i + '"><span class="meta"><span class="name">' + p.name + '</span>' +
+      '<span class="sub">' + p.provider + " · " + p.src + '</span></span>' +
+      '<span class="cost">' + fmt(p.base + p.shipCost) + " cost</span></button>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function (el) {
+    el.addEventListener("click", function () {
+      var p = PRESETS[+el.getAttribute("data-preset")];
+      $("inBase").value = p.base.toFixed(2); $("inShipCost").value = p.shipCost.toFixed(2);
+      persistLast(); showView("calc"); renderAll();
+      toast("Preset loaded: " + p.name);
+    });
+  });
+
+  var list = $("myProdList");
+  if (!products.length) {
+    list.innerHTML = '<p class="note">No saved products yet. Add one, or save straight from the calculator.</p>';
+  } else {
+    list.innerHTML = products.map(function (p) {
+      return '<div class="prod"><span class="meta"><span class="name">' + escapeHtml(p.name) + '</span>' +
+        '<span class="sub">Sells at ' + fmt(num(p.price) + num(p.ship)) + " · costs " + fmt(num(p.base) + num(p.shipCost)) + '</span></span>' +
+        '<span class="acts"><button type="button" data-load="' + p.id + '">Use</button>' +
+        '<button type="button" data-edit="' + p.id + '">Edit</button>' +
+        '<button type="button" class="del" data-del="' + p.id + '">✕</button></span></div>';
+    }).join("");
+    Array.prototype.forEach.call(list.querySelectorAll("[data-load]"), function (b) {
+      b.addEventListener("click", function () {
+        var p = findProd(b.getAttribute("data-load")); if (!p) return;
+        $("inPrice").value = num(p.price).toFixed(2); $("inShip").value = num(p.ship).toFixed(2);
+        $("inBase").value = num(p.base).toFixed(2); $("inShipCost").value = num(p.shipCost).toFixed(2);
+        persistLast(); showView("calc"); renderAll(); toast("Loaded: " + p.name);
+      });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll("[data-edit]"), function (b) {
+      b.addEventListener("click", function () { openProdEditor(findProd(b.getAttribute("data-edit"))); });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll("[data-del]"), function (b) {
+      b.addEventListener("click", function () {
+        products = products.filter(function (p) { return p.id !== b.getAttribute("data-del"); });
+        lsSet(LS_PRODUCTS, products); renderAll(); toast("Product deleted");
+      });
+    });
+  }
+}
+
+function findProd(id) { return products.filter(function (p) { return p.id === id; })[0] || null; }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+/* ================= RENDER: BATCH ================= */
+function renderBatch() {
+  var w = $("batchWrap");
+  if (!isPro()) { w.innerHTML = ""; return; }
+  if (!products.length) {
+    w.innerHTML = '<p class="note">Add a saved product first — the table fills in automatically.</p>';
+    return;
+  }
+  var inp0 = readInputs();
+  var head = "<tr><th>Product</th>" + MARKETPLACES.map(function (m) { return "<th>" + m.name + "</th>"; }).join("") + "</tr>";
+  var rows = products.map(function (p) {
+    var cells = MARKETPLACES.map(function (m) {
+      var inp = Object.assign({}, inp0, { price: p.price, ship: p.ship, base: p.base, shipCost: p.shipCost, other: 0, offsite: 0 });
+      var r = computeOrder(m.id, inp, settings);
+      return '<td class="' + (r.profit < 0 ? "neg" : "pos") + '">' + fmt(r.profit) + "</td>";
+    }).join("");
+    return "<tr><td>" + escapeHtml(p.name) + "</td>" + cells + "</tr>";
+  }).join("");
+  w.innerHTML = '<div class="card"><div class="tablescroll"><table class="batch">' + head + rows + "</table></div>" +
+    '<p class="note" style="margin-top:var(--sp-2)">Profit per order at each product\'s saved price and costs, using your current fee settings and calculator options (Offsite Ads off). Tap a product in Products to explore it in the calculator.</p></div>';
+}
+
+/* ================= RENDER: FEES ================= */
+var FEE_FIELDS = [
+  { mkt: "etsy", title: "Etsy", fields: [
+    ["listing", "Listing fee per order ($)"], ["txnPct", "Transaction fee (%) — on price + shipping"],
+    ["procPct", "Payment processing (%) — US"], ["procFlat", "Payment processing flat ($)"],
+    ["regPct", "Regulatory operating fee (%) — 0 for US sellers"], ["offsiteCap", "Offsite Ads per-order cap ($)"] ],
+    src: "Etsy Fees & Payments Policy + Etsy Payments Policy (etsy.com/legal), verified Nov 16, 2026." },
+  { mkt: "amazon", title: "Amazon", fields: [
+    ["stdPct", "Referral % — most other categories"], ["band1Max", "Clothing tier 1 up to ($)"],
+    ["band1Pct", "Clothing tier 1 (%)"], ["band2Max", "Clothing tier 2 up to ($)"],
+    ["band2Pct", "Clothing tier 2 (%)"], ["band3Pct", "Clothing tier 3 (%)"],
+    ["minFee", "Per-item minimum referral fee ($)"], ["perItem", "Individual plan per-item fee ($)"] ],
+    src: "Amazon “Selling on Amazon” fee schedule, verified Nov 16, 2026." },
+  { mkt: "ebay", title: "eBay", fields: [
+    ["fvPct", "Final value fee (%) — most categories"], ["tierMax", "Top rate applies up to ($)"],
+    ["tierPct", "Final value fee above that (%)"], ["orderFeeThreshold", "Per-order fee threshold ($)"],
+    ["orderFeeLow", "Per-order fee at/below threshold ($)"], ["orderFeeHigh", "Per-order fee above threshold ($)"],
+    ["insertion", "Insertion fee per listing ($ — 0 within 250 free/mo)"] ],
+    src: "eBay Seller Center “Seller fees”, verified Nov 16, 2026." },
+  { mkt: "shopify", title: "Shopify", fields: [
+    ["cardFlat", "Card flat fee ($) — all plans"],
+    ["plans.basic.cardPct", "Basic — card rate (%)"], ["plans.basic.thirdPct", "Basic — third-party gateway fee (%)"],
+    ["plans.grow.cardPct", "Grow — card rate (%)"], ["plans.grow.thirdPct", "Grow — third-party gateway fee (%)"],
+    ["plans.advanced.cardPct", "Advanced — card rate (%)"], ["plans.advanced.thirdPct", "Advanced — third-party gateway fee (%)"] ],
+    src: "Shopify pricing page (US), verified Nov 16, 2026." },
+  { mkt: "tiktok", title: "TikTok Shop", fields: [
+    ["refPct", "Referral fee (%) — most US categories"], ["affPct", "Default affiliate commission (%)"] ],
+    src: "TikTok Shop Seller Academy referral fee table (US), verified Nov 16, 2026. TikTok's published table says 6%; trade reports of 8% (Aug 2026) are unconfirmed — your Seller Center rate governs." }
+];
+function getPath(obj, path) { return path.split(".").reduce(function (o, k) { return o ? o[k] : undefined; }, obj); }
+function setPath(obj, path, v) { var ks = path.split("."); var o = obj; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; }
+function renderFees() {
+  $("feeBoxes").innerHTML = FEE_FIELDS.map(function (box) {
+    var fields = box.fields.map(function (f) {
+      var v = getPath(settings[box.mkt], f[0]);
+      return '<div class="field"><label>' + f[1] + '</label><input type="number" inputmode="decimal" step="0.01" min="0" data-fee="' + box.mkt + "|" + f[0] + '" value="' + v + '"></div>';
+    }).join("");
+    return '<details class="feebox"><summary>' + box.title + '</summary><div class="body">' + fields +
+      '<div class="btnrow"><button class="btn" type="button" data-reset-fees="' + box.mkt + '">Reset ' + box.title + ' to verified defaults</button></div>' +
+      '<p class="src">' + box.src + "</p></div></details>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fee]"), function (inp) {
+    inp.addEventListener("input", function () {
+      var parts = inp.getAttribute("data-fee").split("|");
+      setPath(settings[parts[0]], parts[1], num(inp.value));
+      lsSet(LS_SETTINGS, settings); renderResult(); renderBatch();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-reset-fees]"), function (b) {
+    b.addEventListener("click", function () {
+      var m = b.getAttribute("data-reset-fees");
+      settings[m] = JSON.parse(JSON.stringify(DEFAULT_SETTINGS[m]));
+      lsSet(LS_SETTINGS, settings); renderFees(); renderAll(); toast("Fees reset for " + m);
+    });
+  });
+}
+
+/* ================= NAV / SHEETS =================
+   Back navigation (BACK-NAV-STANDARD): sheets and the About view are
+   sub-screens. Each carries a visible back control (chevron + where it
+   returns to); the shell reports sub-screen state via
+   AndroidBridge.setSubScreen so Android system Back runs PRBack() —
+   the same action — and only exits from a top-level tab view. */
+var VIEW_LABEL = { calc: "Calc", products: "Products", batch: "Batch", fees: "Fees", about: "About" };
+var curViewName = "calc", lastMainView = "calc";
+function syncSub() {
+  var sub = !!document.querySelector(".sheetwrap.open") || curViewName === "about";
+  try { if (window.AndroidBridge && AndroidBridge.setSubScreen) AndroidBridge.setSubScreen(sub); } catch (e) {}
+}
+function showView(name) {
+  if (name === "more") { openSheet("moreSheetWrap"); return; }
+  if (name !== "about") lastMainView = name;
+  curViewName = name;
+  ["calc", "products", "batch", "fees", "about"].forEach(function (v) {
+    $("view-" + v).classList.toggle("active", v === name);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("nav.bottomnav button"), function (b) {
+    b.classList.toggle("sel", b.getAttribute("data-nav") === name);
+  });
+  window.scrollTo(0, 0);
+  syncSub();
+}
+function openSheet(id) {
+  var dest = VIEW_LABEL[curViewName] || "Back";
+  if (id === "moreSheetWrap") $("more-back-dest").textContent = dest;
+  if (id === "proSheetWrap") $("pro-back-dest").textContent = dest;
+  if (id === "prodSheetWrap") $("pe-back-dest").textContent = dest;
+  $(id).classList.add("open"); syncSub();
+}
+function closeSheet(id) { $(id).classList.remove("open"); syncSub(); }
+function anySheetOpen() { return !!document.querySelector(".sheetwrap.open"); }
+window.PRBack = function () {
+  if ($("proSheetWrap").classList.contains("open")) { closeSheet("proSheetWrap"); return true; }
+  if ($("prodSheetWrap").classList.contains("open")) { closeSheet("prodSheetWrap"); return true; }
+  if ($("moreSheetWrap").classList.contains("open")) { closeSheet("moreSheetWrap"); return true; }
+  if (curViewName === "about") { showView(lastMainView); return true; }
+  return false;
+};
+function renderAll() { renderChips(); renderOptions(); renderResult(); renderProducts(); renderBatch(); }
+
+/* Product editor */
+function openProdEditor(p) {
+  editId = p ? p.id : null;
+  $("prodSheetTitle").textContent = p ? "Edit product" : "Add product";
+  $("peName").value = p ? p.name : "";
+  $("pePrice").value = p ? num(p.price).toFixed(2) : $("inPrice").value;
+  $("peShip").value = p ? num(p.ship).toFixed(2) : $("inShip").value;
+  $("peBase").value = p ? num(p.base).toFixed(2) : $("inBase").value;
+  $("peShipCost").value = p ? num(p.shipCost).toFixed(2) : $("inShipCost").value;
+  openSheet("prodSheetWrap");
+}
+
+/* ================= WIRING ================= */
+document.addEventListener("DOMContentLoaded", function () {
+  /* restore last inputs */
+  if (last.inputs) {
+    var i = last.inputs;
+    if (i.price !== undefined) $("inPrice").value = i.price;
+    if (i.ship !== undefined) $("inShip").value = i.ship;
+    if (i.base !== undefined) $("inBase").value = i.base;
+    if (i.shipCost !== undefined) $("inShipCost").value = i.shipCost;
+    if (i.other !== undefined) $("inOther").value = i.other;
+    if (i.amzCat) $("inAmzCat").value = i.amzCat;
+    if (i.amzPlan) $("inAmzPlan").value = i.amzPlan;
+    if (i.shopPlan) $("inShopPlan").value = i.shopPlan;
+    if (i.shopGateway) $("inShopGateway").value = i.shopGateway;
+    if (i.tikAff !== undefined) $("inTikAff").value = i.tikAff;
+    if (i.offsite) $("inOffsite").value = i.offsite;
+  }
+  ["inPrice", "inShip", "inBase", "inShipCost", "inOther", "inAmzCat", "inAmzPlan", "inShopPlan", "inShopGateway", "inTikAff"].forEach(function (id) {
+    $(id).addEventListener("input", function () { persistLast(); renderResult(); });
+    $(id).addEventListener("change", function () { persistLast(); renderResult(); });
+  });
+  $("inOffsite").addEventListener("change", function () {
+    if ($("inOffsite").value !== "0" && !isPro()) {
+      $("inOffsite").value = "0"; openProSheet(); return;
+    }
+    persistLast(); renderResult();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("nav.bottomnav button"), function (b) {
+    b.addEventListener("click", function () { showView(b.getAttribute("data-nav")); });
+  });
+  $("moreAbout").addEventListener("click", function () { closeSheet("moreSheetWrap"); showView("about"); });
+  $("moreClose").addEventListener("click", function () { closeSheet("moreSheetWrap"); });
+  $("more-back").addEventListener("click", function () { closeSheet("moreSheetWrap"); });
+  $("about-back-dest").textContent = VIEW_LABEL[lastMainView] || "Calc";
+  $("about-back").addEventListener("click", function () { showView(lastMainView); });
+  $("pe-back").addEventListener("click", function () { closeSheet("prodSheetWrap"); });
+  $("pro-back").addEventListener("click", function () { closeSheet("proSheetWrap"); });
+  $("btn-pro-close").addEventListener("click", function () { closeSheet("proSheetWrap"); });
+  $("proSheetWrap").addEventListener("click", function (e) { if (e.target === this) closeSheet("proSheetWrap"); });
+  $("btn-gopro").addEventListener("click", function () { buyPro(); });
+  $("btn-buy").addEventListener("click", function () { buyPro(); });
+  $("btn-restore-purchase").addEventListener("click", function () { restorePurchase(); });
+  $("btn-buy-restore").addEventListener("click", function () { restorePurchase(); });
+  $("btn-pro-screen").addEventListener("click", function () { closeSheet("moreSheetWrap"); openProSheet(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-gopro]"), function (b) {
+    b.addEventListener("click", function () { openProSheet(); });
+  });
+  $("moreSheetWrap").addEventListener("click", function (e) { if (e.target === this) closeSheet("moreSheetWrap"); });
+  $("gotoPresetsBtn").addEventListener("click", function () { showView("products"); });
+  $("saveProdBtn").addEventListener("click", function () { if (!isPro()) { openProSheet(); return; } openProdEditor(null); });
+  $("addProdBtn").addEventListener("click", function () { if (!isPro()) { openProSheet(); return; } openProdEditor(null); });
+  $("peCancel").addEventListener("click", function () { closeSheet("prodSheetWrap"); });
+  $("prodSheetWrap").addEventListener("click", function (e) { if (e.target === this) closeSheet("prodSheetWrap"); });
+  $("peSave").addEventListener("click", function () {
+    var name = $("peName").value.trim();
+    if (!name) { toast("Give the product a name first."); return; }
+    var rec = { id: editId || ("p" + Date.now()), name: name,
+      price: num($("pePrice").value), ship: num($("peShip").value),
+      base: num($("peBase").value), shipCost: num($("peShipCost").value) };
+    if (editId) { products = products.map(function (p) { return p.id === editId ? rec : p; }); }
+    else products.push(rec);
+    lsSet(LS_PRODUCTS, products);
+    closeSheet("prodSheetWrap"); renderAll(); toast("Saved: " + name);
+  });
+  $("resetBtn").addEventListener("click", function () {
+    try { localStorage.removeItem(LS_SETTINGS); localStorage.removeItem(LS_PRODUCTS); localStorage.removeItem(LS_LAST); } catch (e) {}
+    settings = deepMerge(DEFAULT_SETTINGS, null); products = []; curMkt = "etsy";
+    renderFees(); renderAll(); toast("All app data reset");
+  });
+
+  if (!isPro() && curMkt !== "etsy") { curMkt = "etsy"; }
+  renderFees();
+  renderAll();
+  renderProState();
+  if (window.BillingBridge && BillingBridge.refresh) { try { BillingBridge.refresh(); } catch (e) {} }
+});
+</script>
+</body>
+</html>
