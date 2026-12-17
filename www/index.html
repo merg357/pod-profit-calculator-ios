@@ -409,10 +409,8 @@ nav.bottomnav button.sel { color: var(--primary); }
       <p class="note" style="margin-bottom:var(--sp-3)">Starter presets use each provider's published starting prices (US, checked Nov 2026). Prices vary by size, color, print provider and plan — every number stays editable, and tapping a preset loads it into the calculator.</p>
       <div id="presetList"></div>
       <div class="card" id="prod-lock" style="display:none">
-        <h3 style="margin-bottom:var(--sp-2)">🔒 Saved products — Pro</h3>
-        <p class="note" style="font-size:var(--fs-body); line-height:var(--lh-body)">Your own product catalog — real provider costs saved on this device, reusable in one tap, and the batch margin table across every marketplace — is part of Pro.</p>
-        <div class="btnrow"><button class="btn primary" type="button" data-gopro>Unlock Pro — $0.99</button></div>
-        <p class="note">One payment, yours forever. The Etsy calculator and the starter presets stay free.</p>
+        <h3 style="margin-bottom:var(--sp-2)">Saved products</h3>
+        <p class="note" style="font-size:var(--fs-body); line-height:var(--lh-body)">Your own product catalog — real provider costs saved on this device, reusable in one tap, and the batch margin table across every marketplace — is included.</p>
       </div>
       <div id="myProdWrap">
         <h2 class="vtitle" style="margin-top:var(--sp-5)">My saved products</h2>
@@ -425,10 +423,8 @@ nav.bottomnav button.sel { color: var(--primary); }
     <section class="view" id="view-batch">
       <h2 class="vtitle">Batch margin table</h2>
       <div class="card" id="batch-lock" style="display:none">
-        <h3 style="margin-bottom:var(--sp-2)">🔒 Batch margin table — Pro</h3>
-        <p class="note" style="font-size:var(--fs-body); line-height:var(--lh-body)">Every saved product × every marketplace at a glance — Etsy, Amazon, eBay, Shopify and TikTok Shop side by side — is part of Pro.</p>
-        <div class="btnrow"><button class="btn primary" type="button" data-gopro>Unlock Pro — $0.99</button></div>
-        <p class="note">One payment, yours forever. The Etsy calculator stays free.</p>
+        <h3 style="margin-bottom:var(--sp-2)">Batch margin table</h3>
+        <p class="note" style="font-size:var(--fs-body); line-height:var(--lh-body)">Every saved product × every marketplace at a glance — Etsy, Amazon, eBay, Shopify and TikTok Shop side by side — is included.</p>
       </div>
       <div id="batchWrap"></div>
     </section>
@@ -445,9 +441,9 @@ nav.bottomnav button.sel { color: var(--primary); }
       <button class="backbtn" id="about-back" type="button">‹ <span id="about-back-dest">Calc</span></button>
       <h2 class="vtitle">About &amp; sources</h2>
       <div class="card">
-        <h3 style="margin-bottom:var(--sp-2)">Free &amp; Pro</h3>
-        <p class="note" style="margin-bottom:var(--sp-2)"><b>Free, forever:</b> the full Etsy calculator with every fee itemized, Etsy fee editing, and the starter presets — the core job of the app, never paywalled.</p>
-        <p class="note" style="margin-bottom:var(--sp-2)"><b>Pro — $0.99, one time:</b> the Amazon, eBay, Shopify and TikTok Shop calculators; Etsy Offsite Ads scenario modeling at the 12% and 15% tiers; saved products; and the batch margin table. No subscription, no ads, no account.</p>
+        <h3 style="margin-bottom:var(--sp-2)">What's included</h3>
+        <p class="note" style="margin-bottom:var(--sp-2)"><b>Included:</b> the full Etsy calculator with every fee itemized, Etsy fee editing, and the starter presets.</p>
+        <p class="note" style="margin-bottom:var(--sp-2)"><b>Also included:</b> the Amazon, eBay, Shopify and TikTok Shop calculators; Etsy Offsite Ads scenario modeling at the 12% and 15% tiers; saved products; and the batch margin table. No in-app purchases, no subscription, no ads, no account — nothing held back.</p>
         <p class="note" id="gf-note" style="display:none">You bought this app before it went free — Pro is on permanently for you, no purchase needed. Thank you.</p>
       </div>
       <div class="card">
@@ -475,13 +471,10 @@ nav.bottomnav button.sel { color: var(--primary); }
     <button class="backbtn" id="more-back" type="button">‹ <span id="more-back-dest">Calc</span></button>
     <h3>More</h3>
     <div style="border-bottom:1px solid var(--outline); padding-bottom:var(--sp-3); margin-bottom:var(--sp-2)">
-      <p style="font-weight:700" id="pro-state-title">Free version</p>
-      <p class="note" id="pro-state-sub">The Etsy calculator is fully free. Pro adds the other four marketplaces, Offsite Ads scenarios, saved products and the batch table.</p>
-      <div class="price-line">$0.99 <small>· one time · no subscription · no ads</small></div>
+      <p style="font-weight:700" id="pro-state-title">Everything is included</p>
+      <p class="note" id="pro-state-sub">Every marketplace is open — plus Offsite Ads scenarios, saved products and the batch table.</p>
       <div class="stack">
-        <button class="btn primary" id="btn-gopro" type="button">Unlock Pro — $0.99</button>
-        <button class="btn" id="btn-restore-purchase" type="button">Restore purchase</button>
-        <button class="btn" id="btn-pro-screen" type="button">What Pro adds</button>
+        <button class="btn" id="btn-pro-screen" type="button">What's included</button>
       </div>
       <p class="note" id="billing-status" style="margin-top:var(--sp-2)"></p>
         <p class="promo-status" id="promo-more-status"></p>
@@ -518,28 +511,23 @@ nav.bottomnav button.sel { color: var(--primary); }
   <div class="sheet" role="dialog" aria-label="Pro">
     <button class="backbtn" id="pro-back" type="button">‹ <span id="pro-back-dest">Calc</span></button>
     <h3>POD Profit Calculator Pro</h3>
-    <p class="note" style="font-size:var(--fs-body); line-height:var(--lh-body)">The Etsy calculator is free forever — Pro opens every marketplace and the tools that price a whole catalog at once.</p>
-    <div class="price-line">$0.99 <small>· one time · no subscription · no ads</small></div>
-    <p style="font-weight:700; margin-top:var(--sp-4)">What Pro adds</p>
+    <p class="note" style="font-size:var(--fs-body); line-height:var(--lh-body)">This is the full edition. <b>Everything is included</b> — every marketplace and the tools that price a whole catalog at once. No in-app purchases, nothing held back.</p>
+    <p style="font-weight:700; margin-top:var(--sp-4)">What's included</p>
     <ul class="ticks">
       <li><b>All five marketplaces</b> — Amazon, eBay, Shopify and TikTok Shop calculators beside Etsy, each with its real fee structure itemized</li>
       <li><b>Etsy Offsite Ads scenarios</b> — model the 12% and 15% tiers, with the per-order cap applied</li>
       <li><b>Saved products</b> — your catalog with its real provider costs, reusable in one tap</li>
       <li><b>Batch margin table</b> — every product × every marketplace at a glance</li>
     </ul>
-    <p style="font-weight:700">What Pro never changes</p>
+    <p style="font-weight:700">Always true</p>
     <ul class="ticks">
-      <li>The Etsy calculator stays fully functional and free, fee editing included</li>
+      <li>The Etsy calculator is fully functional, fee editing included</li>
       <li>No account, no ads, no tracking — everything stays on your device</li>
     </ul>
-    <div class="stack">
-      <button class="btn primary" id="btn-buy" type="button">Unlock Pro — $0.99</button>
-      <button class="btn" id="btn-buy-restore" type="button">Restore a past purchase</button>
-    </div>
     <p class="note" id="pro-billing-status" style="margin-top:var(--sp-2)"></p>
       <p class="promo-status" id="promo-pro-status"></p>
     </div>
-    <div class="stack"><button class="btn" id="btn-pro-close" type="button">Not now</button></div>
+    <div class="stack"><button class="btn" id="btn-pro-close" type="button">Back</button></div>
   </div>
 </div>
 
@@ -681,12 +669,9 @@ function persistLast() {
 }
 
 
-/* ================= PRO / BILLING / PROMO / GRANDFATHERING (v1.2) =================
-   Free: the full Etsy calculator, fee editing, starter presets.
-   Pro (pro_unlock, $0.99 one time): Amazon/eBay/Shopify/TikTok calculators,
-   Etsy Offsite Ads scenarios, saved products, batch margin table.
-   Fleet pattern (RowOnce v1.1.1): buy() with ZERO arguments; __onBilling
-   parses the native-pushed JSON STRING. */
+/* ================= PRO — FULL EDITION (2026-12-17) =================
+   $0.99 paid-upfront edition: everything is included. isPro is pinned true;
+   no purchase, restore, or promo flow exists in this build. */
 var LSPRO = "podcalc.pro.v1", LSPROMO = "podcalc.promo.v1", LSPGUARD = "podcalc.promo.guard.v1";
 var LSGF = "podcalc.grandfathered.v1", LSGFCHECK = "podcalc.gf.checked.v1";
 /* Flip build released 2026-12-04; cutoff 2026-12-06T00:00:00Z — every
@@ -694,7 +679,7 @@ var LSGF = "podcalc.grandfathered.v1", LSGFCHECK = "podcalc.gf.checked.v1";
 var FLIP_CUTOFF_MS = 1796515200000;
 var promoPro = false, grandfathered = false;
 function purchaseOwned() { try { return localStorage.getItem(LSPRO) === "1"; } catch (e) { return false; } }
-function isPro() { return purchaseOwned() || promoPro || grandfathered; }
+function isPro() { return true; }
 function refreshPro() {
   promoPro = false; grandfathered = false;
   promoPro = false; /* iOS cut: promo-code entry removed (2026-12-02 ruling) — no writer on this platform */
@@ -726,63 +711,17 @@ function checkGrandfather() {
   refreshPro();
 }
 /* ---------- promo codes: REMOVED on iOS (Jim's 2026-12-02 ruling: promo-code entry never ships on iOS). The promo grant path has no writer on this platform; promoPro stays false. ---------- */
-/* ---------- billing glue (fleet contract) ---------- */
-function billingLine(txt) { $("billing-status").textContent = txt; $("pro-billing-status").textContent = txt; }
-var billingSeq = 0;
-function buyPro() {
-  if (isPro()) { billingLine("Pro is already on for this device."); return; }
-  if (window.BillingBridge && BillingBridge.buy) {
-    billingLine("Opening App Store checkout…");
-    var seq = billingSeq;
-    setTimeout(function () { if (billingSeq === seq && !isPro())
-      billingLine("The App Store didn't respond — nothing was charged. Check your connection, or use Restore if you already bought Pro."); }, 7000);
-    BillingBridge.buy();
-  } else {
-    billingLine("App Store billing isn't available in this preview — nothing was charged.");
-  }
-}
-function restorePurchase() {
-  if (window.BillingBridge && BillingBridge.restore) {
-    billingLine("Checking the App Store for a past purchase…");
-    var seq = billingSeq;
-    setTimeout(function () { if (billingSeq === seq && !isPro())
-      billingLine("The App Store didn't respond — nothing was changed."); }, 8000);
-    BillingBridge.restore();
-  } else billingLine("App Store billing isn't available in this preview.");
-}
-window.__onBilling = function (b) {
-  try {
-    if (!b) return;
-    if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { return; } }
-    billingSeq++;
-    if (b.owned) { try { localStorage.setItem(LSPRO, "1"); } catch (e) {} refreshPro();
-      billingLine("Pro is active on this device."); }
-    else if (b.status === "ready") { billingLine("The App Store is ready" + (b.price ? " — Pro is " + b.price + ", one time." : ".")); }
-    else if (b.status === "unavailable") { billingLine("App Store billing is unavailable on this device right now."); }
-    else if (b.status === "connecting") { billingLine("Connecting to the App Store…"); }
-    if (b.debug && b.status !== "ready" && !b.owned) billingLine("App Store billing: " + b.status + " (" + b.debug + ")");
-    renderProState(); renderAll();
-  } catch (e) {}
-};
+window.__onBilling = function (b) {};
 window.__onNativeResume = function () {};
 function renderProState() {
-  var pro = isPro();
-  if (pro && grandfathered && !purchaseOwned()) {
-    $("pro-state-title").textContent = "Pro — you bought this app";
-    $("pro-state-sub").textContent = "You paid for this app before it went free, so Pro is on permanently. Thank you.";
-  } else {
-    $("pro-state-title").textContent = pro ? "Pro is on" : "Free version";
-    $("pro-state-sub").textContent = pro
-      ? "Every marketplace is open — plus Offsite Ads scenarios, saved products and the batch table. Thank you."
-      : "The Etsy calculator is fully free. Pro adds the other four marketplaces, Offsite Ads scenarios, saved products and the batch table.";
-  }
-  var gf = $("gf-note"); if (gf) gf.style.display = (grandfathered && !purchaseOwned()) ? "block" : "none";
-  $("btn-gopro").style.display = pro ? "none" : "";
-  $("btn-buy").style.display = pro ? "none" : "";
-  $("prod-lock").style.display = pro ? "none" : "block";
-  $("myProdWrap").style.display = pro ? "block" : "none";
-  $("batch-lock").style.display = pro ? "none" : "block";
-  $("batchWrap").style.display = pro ? "block" : "none";
+  var pro = true;
+  $("pro-state-title").textContent = "Everything is included";
+  $("pro-state-sub").textContent = "Every marketplace is open — plus Offsite Ads scenarios, saved products and the batch table.";
+  var gf = $("gf-note"); if (gf) gf.style.display = "none";
+  $("prod-lock").style.display = "none";
+  $("myProdWrap").style.display = "block";
+  $("batch-lock").style.display = "none";
+  $("batchWrap").style.display = "block";
 }
 function openProSheet() { openSheet("proSheetWrap"); }
 checkGrandfather();
@@ -1045,10 +984,6 @@ document.addEventListener("DOMContentLoaded", function () {
   $("pro-back").addEventListener("click", function () { closeSheet("proSheetWrap"); });
   $("btn-pro-close").addEventListener("click", function () { closeSheet("proSheetWrap"); });
   $("proSheetWrap").addEventListener("click", function (e) { if (e.target === this) closeSheet("proSheetWrap"); });
-  $("btn-gopro").addEventListener("click", function () { buyPro(); });
-  $("btn-buy").addEventListener("click", function () { buyPro(); });
-  $("btn-restore-purchase").addEventListener("click", function () { restorePurchase(); });
-  $("btn-buy-restore").addEventListener("click", function () { restorePurchase(); });
   $("btn-pro-screen").addEventListener("click", function () { closeSheet("moreSheetWrap"); openProSheet(); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-gopro]"), function (b) {
     b.addEventListener("click", function () { openProSheet(); });
